@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+aura/pytest-tmp/
+
+# Secrets & local overrides
+ibm_quantum.env
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store
+
+# Raw MSU EEG waveforms (90 MB; optional download into bench/field_audit/data/eeg/)
+bench/field_audit/data/eeg/
+
+# Credentialed MIMIC-CXR / CheXpert derived per-patient tensors (not redistributed per DUA)
+aura/artifacts/v6/*.npz
+aura/artifacts/v6/**/*.npz
+!aura/artifacts/v6/seeds/*_params.npz
+aura/artifacts/v6_5class/*.npz
+aura/artifacts/v6_5class/**/*.npz
+aura/artifacts/v7/*.npz
+aura/artifacts/v7_5class/*.npz
+aura/artifacts/b5_ehr/*.npz
+aura/artifacts/chexpert_evidence.npz
+aura/artifacts/quantum_study_evidence.npz
+
+# LaTeX build artifacts & generated submission archives
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+results/**/submission_package_*.zip
+results/**/page1-*.png
+results/**/rendered_pages/
+results/**/srep_pages/
+results/revision_r7/b4_pdfs/
+results/revision_r9/b3_qml_fulltext_inputs/
+tmp/
+*.bak*

@@ -1,0 +1,15 @@
+# Core scientific & reproducibility stack (CPU)
+# Note: For CPU-only PyTorch on Linux/Docker, install torch first from
+# https://download.pytorch.org/whl/cpu to avoid downloading CUDA packages.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+scikit-learn>=1.3
+torch>=2.2
+matplotlib>=3.7
+pypdf>=4.0
+pytest>=8.0
+joblib>=1.3
+lxml>=5.0
+requests>=2.31
+pennylane>=0.35

@@ -1,0 +1,332 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[top=2.2cm, bottom=2.3cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{lscape}
+\graphicspath{{./}}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{cite}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2.5em}
+\captionsetup{font=small, labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small Supplementary Information}
+\fancyhead[R]{\small Reported quantum advantages in clinical machine learning do not survive symmetric re-evaluation}
+\fancyfoot[C]{\small\thepage}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Supplementary Information\par}
+\vspace{0.6em}
+{\Large\bfseries Reported quantum advantages in clinical machine learning do not survive symmetric re-evaluation\par}
+\vspace{0.8em}
+{Sivaguru R.\ M.$^{1,*}$\par}
+{\small $^{1}$Independent Researcher, Chennai, Tamil Nadu, India. $^{*}$\texttt{sivagurumurugan1@gmail.com}\par}
+{\small Code and result files: \url{https://github.com/Sivaguru-2008/clinical-qml-audit}\par}
+\end{center}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section*{Supplementary Note S1: Literature search, eligibility and checklist comparison}
+\addcontentsline{toc}{section}{Supplementary Note S1: Literature search, eligibility and checklist comparison}
+
+\subsection*{Search strategy and PRISMA 2020 flow}
+The baseline PubMed search (231 unique records, January 2019 to August 2026) followed an audit protocol committed before full-text reading or model execution (\path{docs/FIELD_AUDIT_PROTOCOL.md}, commit \texttt{c72945e}, 21 September 2026). The search was extended after the original analysis, on 28 November 2026, to three further sources; this extension is post hoc.
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item PubMed/MEDLINE: 231 records.
+  \item OpenAlex (200), arXiv (100) and Europe PMC (50): 350 records.
+  \item Deduplication by PMID, normalised DOI and normalised title removed 63 duplicates, leaving 518 unique records.
+\end{itemize}
+
+Selection proceeded in three stages (Supplementary Fig.~S1):
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \item \textbf{Clinical relevance.} 209 non-clinical, physics, chemistry or review records were excluded (102 original, 107 expanded), leaving 309 clinical QML records.
+  \item \textbf{Superiority claim.} 172 records were excluded (88 original, 84 expanded), mainly because no superiority over a classical method was claimed or the outcome was not clinical, leaving 137 reports for full-text assessment.
+  \item \textbf{Full-text eligibility.} Of the 137 reports (41 original, 96 expanded), 13 could not be accessed without publisher credentials (4 original, 9 expanded) and 113 were excluded: 43 under criterion (b) because convolutional and quantum layers were trained end to end, so a shared feature extractor could not be held fixed across compared models (23 documented in full-text or screening records and 20 identified at title and abstract level); 63 under criteria (a) or (c) because data were credential-gated or the quantum model was not specified in enough detail to implement; and 7 under criterion (d) or for other reasons, including studies that explicitly disclaimed a quantum advantage. In our chest-radiograph testbed, by contrast, the DenseNet-121 feature extractor is frozen and identical for all compared models, so only the fusion head differs.
+  \item \textbf{Included studies.} Eleven studies met all criteria. Three could not be re-executed because code or patient splits were unavailable and remain pending correspondence with their authors (Jahin et al.\cite{jahin2025}, Chen et al.\cite{chen2026}, Choi et al.\cite{choi2026}). The remaining eight studies provided ten clinical tasks\cite{parthasarathi2025,daga2026,aksoy2024,akpinar2025,ghisoni2026,tudisco2025,li2026,abdulsalam2023}.
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_r8_prisma_2020.pdf}
+\caption*{\textbf{Supplementary Figure S1. PRISMA 2020 flow diagram.} 581 records were identified (search frozen on 28 November 2026). Exclusion counts are given for each stage and criterion.}
+\end{figure}
+
+\subsection*{Checklist comparison}
+To ask whether the 17-item checklist (main-text Table~4) reflects ordinary practice in clinical machine learning, we compared compliance in 20 consecutive open-access clinical prediction papers (18 from \textit{npj Digital Medicine} and 2 from \textit{Scientific Reports}, 2025--2026) with the ten QML studies. This comparison is post hoc and descriptive.
+
+Classical papers were scored automatically with fixed regular-expression rules applied to full-text XML. To hold the scoring method constant, the same rules were applied, unchanged, to the ten QML full texts. Under this method-matched comparison, mean compliance was 50.3\% for classical papers and 39.6\% for QML studies (one-sided Mann--Whitney $U = 140.5$, $p = 0.039$); for the nine core items it was 58.8\% and 45.3\% ($U = 138.5$, $p = 0.046$). The difference was not robust: it lost significance against ten additional, venue-matched \textit{Scientific Reports} papers (49.2\% against 39.6\%, $p = 0.134$), against all 12 \textit{Scientific Reports} papers (49.8\% against 39.6\%, $p = 0.087$), and after Benjamini--Hochberg correction across post hoc tests ($q = 0.0515$). Manual and automated scores for the QML studies agreed on 130 of 170 item judgements (76.5\%, Cohen's $\kappa = 0.536$); this measures agreement between scoring methods, not between human raters. No second human rater was used. Checklist scores showed no clear relation to the size of the published gap across the ten tasks ($\rho = +0.234$, $p = 0.515$).
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S1. Compliance with each checklist item in 20 classical clinical machine-learning papers and 10 clinical QML studies.} Core items address evaluation asymmetries directly.}
+\resizebox{\textwidth}{!}{\input{si_table1_body.tex}}
+\end{table}
+
+% =====================================================================
+\clearpage
+\section*{Supplementary Note S2: Chest-radiograph cohorts and the diabetes cohort}
+\addcontentsline{toc}{section}{Supplementary Note S2: Chest-radiograph cohorts and the diabetes cohort}
+
+\subsection*{Chest-radiograph prototype}
+The prototype combines seven calibrated finding probabilities from a frozen DenseNet-121, trained on MIMIC-CXR-JPG, with an eighth input fixed at zero, and predicts a triage class from CheXpert report labels (\path{aura/ml/evaluation/chexpert_external.py}). Certain mentions (1.0) map to 1 and negative or blank mentions to 0; uncertain mentions ($-1.0$) map to 0 in the primary analysis and to 1 in a sensitivity analysis. Weighted scores are summed for Pneumothorax (1.0), Lung lesion (1.0), Heart failure (oedema 0.7, cardiomegaly 0.5, pleural effusion 0.2) and Pneumonia (pneumonia 0.9, consolidation 0.6, lung opacity 0.3). COPD requires a hyperinflation label, which CheXpert does not provide, so it never occurs in the development set ($n = 8{,}000$) or the test set ($N = 56{,}534$). Ties are broken in the order Pneumothorax, Lung lesion, Heart failure, Pneumonia, COPD, Normal.
+
+The pre-registered analysis (commit \texttt{61e777b}; \path{aura/artifacts/v6_confirmatory.json}) used all six classes. The post hoc 5-class analysis removed the empty COPD output and kept the fixed zero input. All training, early stopping and temperature scaling used only the development patients (6,400 for training and 1,600 for calibration), with no patient overlap with the 56,534 test patients. Sex and age were available for every test patient.
+
+\subsection*{Diabetes readmission cohort}
+The UCI Diabetes 130-US Hospitals dataset (101,766 encounters) was reduced to the first encounter for each of 71,518 patients and split into 8,000 development patients (6,400 training, 1,600 calibration; seed 7) and 63,518 test patients, of whom 8.69\% were readmitted within 30 days. Eight numeric predictors (age as the midpoint of the 10-year bracket, time in hospital, and the numbers of laboratory procedures, procedures, medications, outpatient visits, emergency visits and inpatient visits) were clipped to $[0,1]$ using percentiles from the training data; no categorical variables were added. The same 36-configuration search was run for PoE (114.0\,s), the attention-gated head (115.7\,s) and the 8-qubit circuit (4,093.9\,s; 35.9 times PoE), alongside a first-order Fourier logistic regression (0.73\,s; AUROC 0.5944 against 0.5836 for the circuit).
+
+% =====================================================================
+\section*{Supplementary Note S3: Pauli--Fourier decomposition and Fourier surrogates}
+\addcontentsline{toc}{section}{Supplementary Note S3: Pauli--Fourier decomposition and Fourier surrogates}
+With product Pauli-rotation encoding $U_E(x) = \bigotimes_{j=1}^n \exp(-i \tfrac{s}{2} x_j P_j)$, the output of a variational circuit $f_\theta(x) = \langle 0^{\otimes n} | U_\theta^\dagger(x)\, O\, U_\theta(x) | 0^{\otimes n} \rangle$ has an exact finite expansion over frequencies $\omega \in \{-1, 0, +1\}^n$\cite{schuld2021effect}:
+\begin{equation}
+f_\theta(x) = \sum_{\omega \in \{-1, 0, +1\}^n} c_\omega \exp\left(i\, s\, \omega^\top x\right),
+\end{equation}
+where the number of non-zero entries of $\omega$ is the interaction order. For the tuned 5-class circuit ($L = 6$, $s = 0.5$) we evaluated the full $3^8 = 6{,}561$-term expansion (maximum reconstruction error $5.55 \times 10^{-16}$). Of the non-constant spectral energy, 99.52\% lay in interaction orders of two or more (mean order 4.70). An orthogonal analysis of variance of the circuit's outputs over the test patients, which accounts for the correlated distribution of real inputs, placed only 1.64\% of the variance in those orders (7.46\% for the default circuit with $L = 3$, $s = 1.0$).
+
+Fourier surrogate results were recomputed from scratch on the 5-class data and matched the 6-class values to within $1.8 \times 10^{-10}$ in NLL, because the logistic regression assigns no probability to the class that never occurs. Active (total) parameter counts were 60 (75) for first-order Fourier regression (14 features; NLL 1.1097, AUROC 0.7591), 396 (495) for second-order Fourier regression (98 features; NLL 1.1083) and 60 (75) for quadratic polynomial regression (NLL 1.1092, AUROC 0.7594). All three outperformed the tuned circuit (paired $p$ between $1.61 \times 10^{-20}$ and $2.42 \times 10^{-49}$).
+
+% =====================================================================
+\section*{Supplementary Note S4: Brain MRI quantum kernels and hardware noise}
+\addcontentsline{toc}{section}{Supplementary Note S4: Brain MRI quantum kernels and hardware noise}
+
+\subsection*{Quantum kernels on brain MRI}
+On 111 held-out BraTS 2020 subjects (1,110 slices), a 10-qubit IQP quantum kernel did not outperform an RBF support vector machine (AUROC 0.9407 against 0.9625; difference $-0.0217$, 95\% CI $-0.0543$ to $+0.0109$; DeLong $p = 0.191$). As the kernel bandwidth increased, off-diagonal kernel values collapsed towards zero and kernel--target alignment fell from 0.815 to 0.207 (Supplementary Fig.~S2). On 2,000 CheXpert patients, the 8-qubit product kernel matched its closed-form expression to $3.11 \times 10^{-15}$, and its geometric difference from an RBF kernel was 1.27, far below $\sqrt{2000} = 44.7$.
+
+\subsection*{Shot noise and device noise}
+On 5,000 stratified test patients with 1,024 shots per circuit, noiseless Qiskit and PyTorch outputs agreed to $6.38 \times 10^{-16}$. After transpilation to the linear chain \texttt{q0..q7} of the IBM \textit{FakeMarrakesh} device model (depth 391, 153 two-qubit gates), finite shots raised NLL from 1.1230 to 1.1521 (difference from PoE $+0.0265$, $p = 1.77 \times 10^{-14}$), and device noise raised it to 1.2198 ($+0.0942$, $p = 2.45 \times 10^{-67}$), with expected calibration error 0.0656, 3.82 times that of PoE (0.0172). Refitting the temperature on noisy calibration outputs ($n = 1{,}600$) restored calibration under shot noise (0.0119) and device noise (0.0202) but did not recover NLL (1.2022; $+0.0766$, $p = 1.60 \times 10^{-47}$) or accuracy (50.86\% against 53.46\% for PoE; Supplementary Table~S9).
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S9. Effect of shot noise and \textit{FakeMarrakesh} device noise, with and without temperature refitting} ($N = 5{,}000$ stratified CheXpert patients, 1,024 shots).}
+\resizebox{\textwidth}{!}{\input{si_table9_body.tex}}
+\end{table}
+
+% =====================================================================
+\section*{Supplementary Note S5: Task profiles and factorial definitions}
+\addcontentsline{toc}{section}{Supplementary Note S5: Task profiles and factorial definitions}
+All ten tasks were evaluated with 5$\times$5 cross-validation (25 outer folds), preprocessing inside training folds and Nadeau--Bengio corrected tests with 24 degrees of freedom. The factorial experiments varied comparator tuning (library defaults against the nested 16-configuration search; all ten tasks), the cross-validation unit (recording or epoch against subject; Parkinson's voice, schizophrenia EEG and Parkinson's telemonitoring), the scope of preprocessing (whole dataset against training folds; seven tasks) and the stopping rule (test loss against validation loss; heart disease with a 10\% subset). Main effects below are from the corner-matched factorials (main-text Table~2 and Supplementary Table~S18).
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \item \textbf{Chronic kidney disease}\cite{parthasarathi2025} (4 qubits; 400 patients, 250 with CKD). Circuit 87.70\% against 97.35\% for the tuned classical model ($-9.65$ points, 95\% CI $-14.92$ to $-4.38$; reversed; excludes the published $+2.9$ at $p = 5.13 \times 10^{-5}$).
+  \item \textbf{Parkinson's voice}\cite{daga2026} (10 qubits; 195 recordings from 32 subjects, grouped by subject). Specificity $+0.33$ ($-26.06$ to $+26.73$; $p = 0.979$; minimum detectable effect 37.4; inconclusive). Main effects: comparator $+1.67$, leakage $-4.33$, preprocessing $-10.00$; the shift arose from a three-way interaction ($+41.31$).
+  \item \textbf{Pima diabetes, stacked quantum kernel}\cite{daga2026} (8 qubits; 768 patients). Sensitivity $-5.30$ ($-11.01$ to $+0.40$); excludes the published $+6.8$ ($p = 2.03 \times 10^{-4}$). Main effects: comparator $+20.19$, preprocessing $+1.81$.
+  \item \textbf{Schizophrenia EEG}\cite{aksoy2024} (10 qubits; 84 subjects, 45 with schizophrenia). None of 200 subject-disjoint splits reached the published 100\% accuracy; symmetric difference $-7.60$ ($-23.42$ to $+8.21$). Main effects: comparator $+0.47$, leakage $+6.91$.
+  \item \textbf{Glioma grading, TCGA}\cite{akpinar2025} (5 qubits; 839 patients). $+0.19$ ($-1.22$ to $+1.61$; $p = 0.783$), consistent with the original study's report of parity with XGBoost. Main effects: comparator $+0.38$, preprocessing $-0.17$.
+  \item \textbf{Heart disease, 10\% training subset}\cite{ghisoni2026} (11 qubits; 918 patients after deduplication). $-2.64$ ($-24.75$ to $+19.47$; minimum detectable effect 31.3; inconclusive). Main effects: stopping on the test loss $+2.40$, comparator $+1.99$.
+  \item \textbf{Heart failure survival}\cite{tudisco2025} (5-qubit re-uploading network; 299 patients, 12 features). F1 $-10.76$ ($-21.33$ to $-0.20$; reversed; excludes the published $+2.0$ at $p = 0.0199$). Main effects: comparator $+14.79$, preprocessing $-1.10$.
+  \item \textbf{Pima diabetes, QSVM}\cite{tudisco2025} (6 qubits; 768 patients). F1 $-9.16$ ($-14.36$ to $-3.96$; reversed; excludes the published $+0.8$ at $p = 6.26 \times 10^{-4}$). Main effects: comparator $+5.20$, preprocessing $-0.29$.
+  \item \textbf{Parkinson's telemonitoring}\cite{li2026} (6-qubit EfficientSU2 circuit; 5,875 recordings from 42 patients). With subject-grouped folds, $+0.89$ ($-6.44$ to $+8.22$; inconclusive). With recording-level splits, gradient-boosted classical models memorised participants' voices (99.25\% accuracy against 48.24\% with subject-level splits). Main effects: leakage $-40.21$ (favouring the classical model), comparator $-3.70$.
+  \item \textbf{Cleveland heart disease}\cite{abdulsalam2023} (5-qubit bagged QSVC; 303 patients). $-6.14$ ($-11.98$ to $-0.30$; reversed; excludes the published $+4.9$ at $p = 6.89 \times 10^{-4}$). Main effects: comparator $-0.14$, preprocessing $+0.13$.
+\end{enumerate}
+
+% =====================================================================
+\section*{Supplementary Note S6: Analysis history and corrections}
+\addcontentsline{toc}{section}{Supplementary Note S6: Analysis history and corrections}
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Corrected calibration error.} An early version of the multi-seed and robustness scripts fitted the temperature on training rows instead of the calibration split, which underestimated temperatures and inflated the circuit's calibration error. Those outputs are archived as superseded in the repository, and none of their values appear in the manuscript or this document.
+  \item \textbf{6-class and 5-class analyses.} Commit \texttt{61e777b} pre-registered the 6-class CheXpert comparisons. Because COPD never occurred, a 5-class version without that output was added post hoc. The expansion of the literature audit to ten tasks, the checklist comparison, the diabetes cohort and the noise, interaction-sweep and margin-anchoring analyses were also added after the pre-registration and are reported as post hoc.
+  \item \textbf{Factorial reruns.} Seven factorials whose fixed-configuration corners did not match the headline re-tests within 1.0 point were rerun on the headline splits and tuning grids. The earlier fixed-configuration estimates are kept for comparison in Supplementary Table~S12.
+\end{itemize}
+
+% =====================================================================
+\section*{Supplementary Note S7: Search grids, compute and reproducibility}
+\addcontentsline{toc}{section}{Supplementary Note S7: Search grids, compute and reproducibility}
+The 36-configuration searches on CheXpert and the diabetes cohort were sampled with \texttt{default\_rng(7)} from fixed grids: 135 circuit configurations ($L \in \{1,2,3,4,6\}$, $s \in \{0.5,1.0,2.0\}$, initialisation scale $\sigma \in \{0.01,0.1,1.0\}$, learning rate $\eta \in \{0.01,0.05,0.1\}$) and 60 classical configurations ($\eta \in \{0.003,0.01,0.05,0.1,0.3\}$, weight decay $\lambda \in \{0,10^{-5},10^{-4},10^{-3}\}$, $\sigma \in \{0.01,0.1,1.0\}$). The selected 5-class configurations were PoE ($\eta = 0.05$, $\lambda = 10^{-4}$, $\sigma = 0.01$), gated head ($\eta = 0.05$, $\lambda = 10^{-4}$, $\sigma = 1.0$) and circuit ($L = 6$, $s = 0.5$, $\sigma = 1.0$, $\eta = 0.01$). Total search times were 216.9\,s (PoE), 237.6\,s (gated head) and 9,014.8\,s (circuit; 41.6 times PoE). In the pre-registered 6-class run (11 October 2026), they were 161.4\,s (PoE) and 14,969.4\,s (circuit; 92.7 times PoE). The ratio fell because the later run used a faster circuit simulator spread over six CPU processes, while PoE still ran in a single process. For the diabetes cohort, the selected configurations were PoE ($0.05$, $10^{-4}$, $1.0$), gated head ($0.05$, $10^{-5}$, $1.0$) and circuit ($L = 4$, $s = 1.0$, $\sigma = 1.0$, $\eta = 0.05$), with 114.0\,s against 4,093.9\,s (35.9 times).
+
+\textbf{Reproduction.} \path{python reproduce_paper.py} checks the SHA-256 hashes of all result files, regenerates every table and figure, and runs tests that compare each reported number with its result file. \path{python -m aura.audit --task ckd} re-runs an audited task under the symmetric protocol.
+
+% =====================================================================
+\section*{Supplementary Note S8: Equivalence margin}
+\addcontentsline{toc}{section}{Supplementary Note S8: Equivalence margin}
+Equivalence at $\pm 0.010$ nats was checked against margins from $\pm 0.0015$ to $\pm 0.040$ nats (Supplementary Table~S2). To give the margin a clinical meaning, we moved the PoE head's temperature away from its optimum ($T^* = 1.050$, calibration error 0.0101) until NLL rose by 0.010 nats ($T = 1.190$). This raised calibration error to 0.0399 ($+0.0299$) and changed heart-failure net benefit at a threshold of 0.20 by 0.58 detections per 1,000 patients. Equivalence on CheXpert held down to a margin of $\pm 0.0025$ nats ($p = 0.0267$). The class-balanced comparison was equivalent for the selected checkpoint ($+0.0024$ nats, $p = 2.46 \times 10^{-14}$) but not across ten seeds ($+0.0180$ nats, $p = 0.847$), because results for lung lesion and pneumothorax varied widely between seeds (Supplementary Table~S4).
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S2. Equivalence tests across margins, and clinical anchoring of the $\pm 0.010$-nat margin} ($N = 56{,}534$ CheXpert patients).}
+\resizebox{\textwidth}{!}{\input{si_table2_body.tex}}
+\end{table}
+
+% =====================================================================
+\clearpage
+\section*{Supplementary Note S9: Detailed CheXpert results}
+\addcontentsline{toc}{section}{Supplementary Note S9: Detailed CheXpert results}
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S3. All statistical comparisons for the pre-registered 6-class and post hoc 5-class CheXpert analyses} ($N = 56{,}534$).}
+\resizebox{\textwidth}{!}{\input{si_table3_body.tex}}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S4. Per-class differences across ten seeds, and leave-one-out sensitivity of the pooled literature estimate.}}
+\resizebox{\textwidth}{!}{\input{si_table4_body.tex}}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S5. Per-class operating points, discrimination and multi-label sensitivity analysis for the 5-class CheXpert models} ($N = 56{,}534$). Bold marks the best model for each metric.}
+\resizebox{\textwidth}{!}{\input{si_table5_body.tex}}
+\end{table}
+
+% NOTE TO AUTHOR: si_confusion.tex must be captioned "Supplementary Table S10" (not S6) so that table numbers are unique.
+\input{si_confusion.tex}
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S7. Difference in net benefit (circuit minus PoE) at 50 thresholds between 0.01 and 0.50} ($N = 56{,}534$). Positive values favour the circuit.}
+\resizebox{\textwidth}{!}{\input{si_table7_body.tex}}
+\end{table}
+
+% =====================================================================
+\clearpage
+\section*{Supplementary Note S10: Interaction sweep and qubit scaling}
+\addcontentsline{toc}{section}{Supplementary Note S10: Interaction sweep and qubit scaling}
+To find where a circuit can beat an additive head, we generated 5-class labels from CheXpert inputs as $y = \arg\max_k (a_k^\top x + \lambda x^\top M_k x)$ with $\lambda \in \{0, 0.25, 0.5, 1, 2, 4\}$, alongside simpler controls with linear, threshold and quadratic targets (Supplementary Table~S8). At the encoding scale selected in the main analysis ($s = 0.5$, $L = 6$), the circuit never beat PoE ($+0.0035$ to $+0.1654$ nats worse). At $s = 1.0$ ($L = 4$), it beat PoE once $\lambda \ge 0.25$ ($-0.0104$ to $-0.0407$ nats; $p \le 10^{-11}$), which shows that the protocol detects a quantum gain over an additive model when one exists. The gated head and second-order Fourier regression beat the circuit at every $\lambda$.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S8. Semi-synthetic controls and interaction sweep at encoding scales $s = 0.5$ and $s = 1.0$} (CheXpert inputs, $N = 56{,}534$).}
+\resizebox{\textwidth}{!}{\input{si_table8_body.tex}}
+\begin{flushleft}\footnotesize\input{si_table8_note.tex}\end{flushleft}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S6. Circuits with 8 and 16 qubits on principal components of the image embeddings} (6 configurations $\times$ 4 seeds, $N = 56{,}534$; post hoc).}
+\resizebox{\textwidth}{!}{\input{si_table6_body.tex}}
+\end{table}
+
+% =====================================================================
+\clearpage
+\section*{Supplementary Note S11: Additional tables}
+\addcontentsline{toc}{section}{Supplementary Note S11: Additional tables}
+This note collects the remaining supporting analyses: claimed-margin tests (Supplementary Table~S13), per-diagnosis and demographic results (Supplementary Table~S14; Supplementary Figs.~S2 and S3), tuning budgets (Supplementary Table~S15), representativeness (Supplementary Table~S16), planted-advantage controls and correction for multiple testing (Supplementary Table~S17), fidelity and factorial accounting (Supplementary Table~S18), the mapping from analyses to result files (Supplementary Table~S19), the per-paper checklist scores (Supplementary Tables~S11 and S20) and the earlier fixed-configuration factorial estimates (Supplementary Table~S12).
+
+\textbf{Representativeness.} With the same title and abstract extraction rules applied to both groups, the executed studies over-represented \textit{Scientific Reports} (36.4\% of 11 search records against 9.5\% of 126 non-executed claims) and open-access publications (100.0\% against 79.6\%), with similar qubit counts (median 8.5 against 8.0) and few code links (0.0\% against 0.8\%). Counted by task from the full texts, five of the ten executed tasks (50.0\%) came from \textit{Scientific Reports}; the median sample size was 768, the median qubit count 6, all ten used public data and one released code.
+
+\begin{table}[!htb]\centering\scriptsize
+\caption*{\textbf{Supplementary Table S13. Tests of the claimed margin for each task, the brain MRI extension, and sensitivity of the pooled estimate.}}
+\resizebox{\textwidth}{!}{\input{si_table13_body.tex}}
+\end{table}
+
+\begin{table}[!htb]\centering\scriptsize
+\caption*{\textbf{Supplementary Table S14. Per-diagnosis results, ten-seed class-balanced results and sex and age subgroups on 5-class CheXpert.}}
+\resizebox{\textwidth}{!}{\input{si_table14_body.tex}}
+\end{table}
+
+\begin{table}[!htb]\centering\scriptsize
+\caption*{\textbf{Supplementary Table S15. Tuning budgets of the quantum models in each task, and sensitivity to the classical budget (4, 16 and 64 configurations).}}
+\resizebox{\textwidth}{!}{\input{si_table15_body.tex}}
+\end{table}
+
+\begin{table}[!htb]\centering\scriptsize
+\caption*{\textbf{Supplementary Table S16. Characteristics of the 10 executed tasks and of the 126 superiority claims that were not executed.}}
+\resizebox{\textwidth}{!}{\input{si_table16_body.tex}}
+\end{table}
+
+\begin{table}[!htb]\centering\scriptsize
+\caption*{\textbf{Supplementary Table S17. Planted-advantage controls, including the true-parameter circuit and its Fourier spectrum, and Benjamini--Hochberg correction across post hoc tests.}}
+\resizebox{\textwidth}{!}{\input{si_table17_body.tex}}
+\end{table}
+
+\clearpage
+\begin{landscape}
+\begin{table}[!htb]\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption*{\textbf{Supplementary Table S18. Agreement of factorial corners with the headline re-tests, reproduction fidelity under the earlier and final rules, and factorial accounting ($S$, $E$, $I$, $E/S$) with 95\% CIs.} The negative $E/S$ for Parkinson's voice reflects a three-way interaction ($I = +41.31$ points).}
+\resizebox{\linewidth}{!}{\input{si_table18_body.tex}}
+\end{table}
+\end{landscape}
+
+\begin{landscape}
+\begin{table}[p]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S12. Earlier fixed-configuration factorial estimates, kept for comparison with the corner-matched estimates in main-text Table~2.} These estimates are superseded; their corners did not match the headline re-tests.}
+\input{si_table12_body.tex}
+\end{table}
+\end{landscape}
+
+\begin{table}[!htb]\centering\scriptsize
+\caption*{\textbf{Supplementary Table S19. Mapping from each analysis in the manuscript to its result file.}}
+\resizebox{\textwidth}{!}{\input{si_table19_body.tex}}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S20. Checklist scores for each of the 20 classical clinical prediction papers (2025--2026).}}
+\resizebox{\textwidth}{!}{\input{si_table10_body.tex}}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\caption*{\textbf{Supplementary Table S11. Checklist scores for ten additional, venue-matched \textit{Scientific Reports} papers, scored with the same rules.}}
+\resizebox{\textwidth}{!}{\input{si_table11_body.tex}}
+\end{table}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{fig_r8_mechanisms.pdf}
+\caption*{\textbf{Supplementary Figure S2. Device noise and kernel concentration.} Effect of shot noise and \textit{FakeMarrakesh} device noise on the circuit's NLL and calibration error, and concentration of the 10-qubit IQP kernel on brain MRI as bandwidth increases.}
+\end{figure}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{fig_r8_clinical_fairness.pdf}
+\caption*{\textbf{Supplementary Figure S3. Per-diagnosis differences, sex and age subgroups, and decision curves on 5-class CheXpert.}}
+\end{figure}
+
+% =====================================================================
+\clearpage
+\section*{Supplementary References}
+\addcontentsline{toc}{section}{Supplementary References}
+\begin{thebibliography}{99}
+  \small
+  \setlength{\itemsep}{1pt}
+  \bibitem{jahin2025} Jahin, M. A. \textit{et al.} KACQ-DCNN: uncertainty-aware interpretable Kolmogorov--Arnold classical-quantum dual-channel neural network for heart disease detection. \textit{Comput. Biol. Med.} \textbf{197}, 110976 (2025).
+  \bibitem{chen2026} Chen, P. \textit{et al.} Prostate cancer classification using quantum machine learning on multi-parametric MRI. \textit{Proc. SPIE} \textbf{13930}, 1393019 (2026).
+  \bibitem{choi2026} Choi, J. \textit{et al.} Performance evaluation of quantum support vector machine for COVID-19 biomarker analysis. \textit{Comput. Methods Programs Biomed.} \textbf{281}, 109343 (2026).
+  \bibitem{parthasarathi2025} Parthasarathi, P. \textit{et al.} Variational quantum classifier-based early identification and classification of chronic kidney disease using sparse autoencoder and LASSO shrinkage. \textit{PeerJ Comput. Sci.} \textbf{11}, e2789 (2025).
+  \bibitem{daga2026} Daga, M. \textit{et al.} Adaptive quantum kernel selection via leakage-free stacking for clinical diagnostics on NISQ hardware. \textit{Sci. Rep.} \textbf{16}, 26840 (2026).
+  \bibitem{aksoy2024} Aksoy, G. \& Cattan, G. Quantum machine-based decision support system for the detection of schizophrenia from EEG records. \textit{J. Med. Syst.} \textbf{48}, 29 (2024).
+  \bibitem{akpinar2025} Akpinar, E. \& Oduncuoglu, M. Hybrid classical and quantum computing for enhanced glioma tumor classification using TCGA data. \textit{Sci. Rep.} \textbf{15}, 25935 (2025).
+  \bibitem{ghisoni2026} Ghisoni, F., Borrotti, M. \& Mariani, P. A large scale statistical analysis of quantum and classical neural networks in the medical domain. \textit{Sci. Rep.} \textbf{16}, 3719 (2026).
+  \bibitem{tudisco2025} Tudisco, A., Volpe, D. \& Turvani, G. Quantum machine learning in healthcare: evaluating QNN and QSVM models. In \textit{Proc. International Joint Conference on Neural Networks (IJCNN)} 1--8 (IEEE, 2025).
+  \bibitem{li2026} Li, J. \textit{et al.} Quantum-classical hybrid learning framework for Parkinson's disease prediction. \textit{Sci. Rep.} \textbf{16}, 32849 (2026).
+  \bibitem{abdulsalam2023} Abdulsalam, G., Meshoul, S. \& Shaiba, H. Explainable heart disease prediction using ensemble-quantum machine learning. \textit{Intell. Autom. Soft Comput.} \textbf{36}, 761--779 (2023).
+  \bibitem{schuld2021effect} Schuld, M., Sweke, R. \& Meyer, J. J. Effect of data encoding on the expressive power of variational quantum-machine-learning models. \textit{Phys. Rev. A} \textbf{103}, 032430 (2021).
+\end{thebibliography}
+
+\end{document}

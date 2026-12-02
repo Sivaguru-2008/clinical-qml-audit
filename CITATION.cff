@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, reproduce the empirical benchmarks, or cite the manuscript, please cite as below."
+authors:
+  - family-names: Murugan
+    given-names: Sivaguru
+    email: sivagurumurugan1@gmail.com
+    affiliation: "Amrita Vishwa Vidyapeetham / Independent Researcher, Chennai, India"
+title: "Reported quantum advantages in clinical machine learning do not survive symmetric re-evaluation"
+version: 1.0.0
+date-released: 2026-12-02
+url: "https://github.com/Sivaguru-2008/clinical-qml-audit"
+repository-code: "https://github.com/Sivaguru-2008/clinical-qml-audit"
+license: Apache-2.0
+keywords:
+  - "quantum-machine-learning"
+  - "clinical-prediction"
+  - "reproducibility"
+  - "benchmarking"
+  - "evaluation-bias"
+  - "variational-quantum-circuits"
+  - "positive-controls"
+  - "chexpert"

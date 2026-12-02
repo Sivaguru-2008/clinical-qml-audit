@@ -1,0 +1,296 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[font=small]{caption}
+\usepackage{cite}
+\usepackage[mathlines]{lineno}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\linespread{1.213}
+\raggedright
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+
+\begin{document}
+
+% ---------------- Title page ----------------
+\begin{center}
+{\Large\bfseries Reported quantum advantages in clinical machine learning do not survive symmetric re-evaluation\par}
+\vspace{1.2em}
+{\large Sivaguru R.\ M.$^{1,*}$\par}
+\vspace{0.6em}
+{\small $^{1}$Independent Researcher, Chennai, Tamil Nadu, India\par}
+{\small $^{*}$Corresponding author: \texttt{sivagurumurugan1@gmail.com}\par}
+\end{center}
+
+\linenumbers
+
+\section*{Abstract}
+Small quantum machine-learning models are increasingly reported to outperform classical methods on clinical prediction tasks. We tested whether these reported advantages hold when quantum and classical models are evaluated under identical conditions. From 581 screened records, we re-executed ten published clinical tasks with patient-level data splits, preprocessing fitted only on training data, equal tuning budgets and dependency-corrected statistics. None of the ten advantages held: four reversed in favour of classical models, two fell short of the published margin and four were inconclusive. In six of the ten tasks, the published result could not be reproduced even when we reconstructed the original authors' own protocols. Synthetic positive controls showed that the same pipeline detects genuine quantum-kernel advantages, and that trained variational circuits failed to learn quantum-generated targets that their true parameters could fit, indicating a trainability barrier. In a pre-registered chest-radiograph cohort of 56,534 patients and a diabetes readmission cohort of 63,518 patients, tuned 8-qubit circuits matched classical models at 36 to 93 times the tuning cost, and classical Fourier models fitted in seconds outperformed the circuits. Fair baselines and positive controls should be standard before a quantum advantage is claimed in clinical prediction.
+
+\paragraph{Keywords:} quantum machine learning; clinical prediction; reproducibility; benchmarking; evaluation bias; variational quantum circuits
+
+% ---------------- Introduction ----------------
+\section*{Introduction}
+Quantum machine learning (QML) uses parameterised quantum circuits or quantum kernels as learning models\cite{biamonte2017,cerezo2021}. Because circuits with a handful of qubits can be simulated on ordinary hardware, a growing number of clinical studies pair 4- to 12-qubit models with public medical datasets and report higher accuracy than classical baselines. A recent systematic review of QML in digital health found no consistent evidence of empirical quantum utility and noted that classical comparators were often chosen ad hoc, without public code\cite{gupta2025}. If the reported gains are real, they could matter for rare conditions and small clinical datasets. If they are not, they divert computing effort and clinical validation away from classical models that already work.
+
+There are two reasons for caution. The first concerns how comparisons are run. Machine-learning comparisons are easy to tilt towards a new method without anyone intending to: the proposed model is tuned while the baseline runs on library defaults, dimensionality reduction is fitted before the data are split, repeated recordings from the same patient appear in both training and test sets, training stops on the test loss, or only one model is calibrated\cite{guo2017}. Each of these can produce a gap that disappears under a fair comparison, and repeated cross-validation adds a further problem because overlapping folds make naive confidence intervals too narrow\cite{nadeau2003}. Bowles and colleagues showed on synthetic benchmarks that well-tuned classical models generally match or beat standard quantum classifiers\cite{bowles2024}, and current reporting guidelines for clinical prediction models ask for precisely the safeguards that these choices violate\cite{collins2024,liu2020consort}.
+
+The second reason is theoretical. A shallow circuit that encodes each feature once through a Pauli rotation computes a truncated trigonometric polynomial of its inputs\cite{schuld2021effect}, a function class that classical models can fit directly. Quantum kernels tend to behave like classical kernels once their bandwidth is tuned\cite{kubler2021,shaydulin2022}, and concentrate towards the identity matrix as the number of qubits grows\cite{thanasilp2023}. Whether a quantum model can gain anything from data depends on how its kernel geometry differs from that of classical models\cite{huang2021power}.
+
+Several studies published in 2026 found no advantage in related settings: on quantum hardware for peripheral biosignals\cite{qbiobench2026}, for quantum kernels in leakage-controlled medical imaging benchmarks\cite{hashmi2026}, and for breast-cancer quantum kernels whose apparent gains traced back to comparator choice and seed selection\cite{saad2026}. A fairness audit of quantum imaging models examined subgroup performance without claiming an advantage\cite{fairness2026}. None of these studies, however, returned to the published clinical claims themselves to ask whether each could be reproduced and, if so, which evaluation choices produced it.
+
+Here we re-executed ten published clinical QML tasks under a single symmetric protocol, tested whether each published gap could be reproduced under the original authors' own protocol, and used factorial experiments to decompose the gaps that could. We then checked with planted positive controls that our pipeline can detect a real quantum advantage, compared tuned circuits with classical models in a pre-registered chest-radiograph cohort and a diabetes readmission cohort, and used an exact Fourier decomposition of the circuits to interpret the results.
+
+% ---------------- Results ----------------
+\section*{Results}
+
+\subsection*{None of ten published advantages survived symmetric re-execution}
+We screened 581 records (231 from PubMed and 350 from OpenAlex, arXiv and Europe PMC) following PRISMA 2020\cite{page2021} (Supplementary Fig.~S1). After removal of 63 duplicates, 309 of the 518 remaining records concerned clinical QML and 137 claimed a quantum advantage on a patient-level outcome. Eleven studies met the full-text eligibility criteria. Three could not be re-executed because their code or patient splits were unavailable\cite{jahin2025,chen2026,choi2026}, which left eight studies covering ten clinical tasks\cite{parthasarathi2025,daga2026,aksoy2024,akpinar2025,ghisoni2026,tudisco2025,li2026,abdulsalam2023}.
+
+Each task was re-run with 5$\times$5 cross-validation grouped by patient or subject, preprocessing fitted inside the training folds, a classical comparator selected by nested tuning from five model families, and Nadeau--Bengio corrected tests (Methods). No task retained a statistically significant quantum advantage (Table~1, Fig.~1). Four reversed in favour of classical models: chronic kidney disease (CKD; $-9.65$ percentage points, 95\% CI $-14.92$ to $-4.38$), heart failure ($-10.76$ F1 points, $-21.33$ to $-0.20$), Pima diabetes in the study by Tudisco and colleagues ($-9.16$ F1 points, $-14.36$ to $-3.96$) and Cleveland heart disease ($-6.14$, $-11.98$ to $-0.30$). Two excluded the published margin: diabetes sensitivity in the study by Daga and colleagues ($-5.30$, $-11.01$ to $+0.40$, against a published $+6.8$) and schizophrenia EEG, where none of 200 subject-disjoint splits reproduced the reported 100\% accuracy (mean difference $-7.60$). The remaining four were inconclusive: Parkinson's voice ($+0.33$), glioma grading ($+0.19$), heart disease with a 10\% training subset ($-2.64$) and Parkinson's telemonitoring ($+0.89$). With between 32 and 918 subjects per task, several intervals were wide, so we read these four results as uninformative rather than as evidence of equivalence\cite{altman1995}.
+
+A random-effects pool across the ten tasks gave $-5.23$ percentage points (95\% CI $-9.03$ to $-1.44$; $I^2 = 73.9\%$; 95\% prediction interval $-16.68$ to $+6.21$). We treat this figure as descriptive, because it mixes accuracy, sensitivity, specificity and F1 and includes the Pima dataset twice. Restricted to the six accuracy tasks, the pooled difference was $-3.83$ points with an interval crossing zero ($-8.53$ to $+0.87$; Supplementary Table~S13).
+
+\subsection*{Six of ten published results did not reproduce under the original protocols}
+Before attributing a gap to evaluation choices, we checked whether it appeared at all when each study's own protocol was reconstructed. A task counted as reproduced when the reconstructed difference had the same sign as the published one and the published value fell inside its 95\% confidence interval (Methods). Three tasks met this rule: Parkinson's voice ($+28.98$ against a published $+22.8$), heart disease with a 10\% subset ($+1.75$ against $+2.21$) and heart failure ($+1.75$ against $+2.0$). One reproduced the direction with a larger magnitude (Daga diabetes, $+14.84$, 95\% CI $+9.82$ to $+19.86$, against $+6.8$). In the other six, the published result did not appear even under the original protocol: CKD ($-11.85$ against $+2.9$), schizophrenia EEG ($-1.45$ against a claimed 100\% accuracy), glioma ($+0.40$ against $-1.0$), Tudisco diabetes ($-4.31$ against $+0.8$), Parkinson's telemonitoring ($-3.69$ against $+1.2$) and Cleveland heart disease ($-5.80$ against $+4.92$; Table~1). For these six tasks there is no published gap left to explain, and we make no causal claims about them. The fidelity rule was recorded in a working log rather than a timestamped commit before the final reruns, so Supplementary Table~S18 also reports the classification under an earlier, looser tolerance.
+
+For the four tasks that reproduced at least in direction, we ran complete factorial experiments in which each evaluation choice was switched between the authors' setting and the symmetric setting. The corners of each factorial were matched to the headline re-tests (residuals $\le 0.66$ points; Methods). Main effects accounted for the shift $S$ from the authors' protocol to the symmetric one in three tasks. For Daga diabetes, $S = +20.14$ points (95\% CI $+12.45$ to $+27.83$), the main effects summed to $E = +22.00$ and $E/S = 109\%$, almost all of it from the untuned comparator. For heart disease with a 10\% subset, $S = +4.39$ and $E/S = 100\%$; the match is exact here because the two factors, the stopping rule and comparator tuning, act on different models and therefore add without interaction. For heart failure, $S = +12.52$ and $E/S = 109\%$, again driven mainly by the comparator. Parkinson's voice behaved differently: the main effects summed to $-12.67$ points, and the shift came from a three-way interaction of $+41.31$ points, meaning that the gap needed all three choices together. Only the Daga diabetes shift had an interval that excluded zero, so the other three decompositions should be read as descriptive (Supplementary Table~S18).
+
+\subsection*{Effects of individual evaluation choices across tasks}
+Pooling the corner-matched factorials across all ten tasks shows how each choice moved the quantum--classical difference in our reconstructions on average. It does not imply that each choice explains a particular published claim (Table~2, Fig.~2a). Using an untuned rather than a tuned classical comparator shifted the difference by $+4.17$ points in favour of the quantum model (95\% CI $-0.92$ to $+9.26$; $I^2 = 70.5\%$; prediction interval $-10.71$ to $+19.05$). Fitting preprocessing on the full dataset rather than inside training folds had essentially no effect ($-0.16$, $-2.01$ to $+1.69$; seven tasks). Stopping on the test loss shifted the difference by $+2.40$ points in the single task where it applied. Splitting by recording rather than by subject shifted it by $-13.36$ points on average (three tasks; $-48.67$ to $+21.94$; $I^2 = 94.0\%$). That last estimate is dominated by Parkinson's telemonitoring, where recording-level splits let a gradient-boosted classical model memorise individual voices (99.25\% accuracy against 48.24\% with subject-level splits). Leakage inflates whichever model memorises best, not quantum models in particular. An earlier fixed-configuration analysis, whose corners did not match the headline re-tests, gave a larger comparator effect of $+7.34$ points (Supplementary Table~S12); we treat the corner-matched values as primary.
+
+Tuning budgets did not favour the classical side. Quantum models received inner cross-validation grids of 16 to 32 configurations against 16 for the classical comparator, and varying the classical budget between 4, 16 and 64 configurations on the four smallest tasks never produced a quantum advantage (0 of 12 runs; Supplementary Table~S15).
+
+\subsection*{The audit pipeline detects genuine advantages when they exist}
+A pipeline that never finds an advantage might simply be unable to. We therefore ran the unchanged audit on synthetic datasets with 300 or 1,000 samples, eight features and 0--20\% label noise, whose labels came from three known sources (Fig.~2b, Supplementary Table~S17). When labels were generated by a projected quantum kernel\cite{huang2021power}, the pipeline found a quantum advantage in all six conditions ($+11.78$ to $+26.60$ points). When they came from a classical gradient-boosted rule, it found a classical advantage in five of six conditions; the sixth, with 300 samples and 20\% noise, was inconclusive.
+
+Labels generated by a random 8-qubit variational circuit gave a more informative result. Trained variational circuits showed no advantage in any of the six conditions ($-3.60$ to $+3.60$ points). Yet the same circuit evaluated at its true generating parameters outperformed the tuned classical models by more than the minimum detectable effect in five conditions ($+19.10$ to $+30.46$ points, against detectable effects of 13.16 to 23.06); in the sixth it fell just short ($+18.13$ against 18.71). Starting training from the true parameters made matters worse, lowering accuracy from 0.692--0.805 to 0.571--0.639. The advantage was therefore present and detectable, and gradient training failed to recover it. These targets were genuinely high-order, with 99.41\% of their Fourier energy in interactions between two or more features.
+
+\subsection*{Tuned circuits matched classical models in two large cohorts}
+To study circuits with large samples, we built a chest-radiograph triage prototype in which an 8-qubit circuit or a classical head combines eight calibrated finding probabilities from a frozen DenseNet-121 into a diagnosis (Methods). The 6-class confirmatory analysis was pre-registered before the test set was scored (commit \texttt{61e777b}) and used 56,534 CheXpert patients who played no part in model development. With default optimisation, the circuit was worse than a classical product-of-experts (PoE) head (difference in negative log-likelihood, $\Delta$NLL $= +0.02049$ nats, 95\% CI $+0.01858$ to $+0.02240$). After a symmetric 36-configuration search for every model, the tuned circuit (four layers, encoding scale 0.5) was equivalent to PoE within the pre-registered margin of $\pm 0.010$ nats ($-0.00260$, $-0.00359$ to $-0.00160$; AUROC 0.7550 against 0.7527) and to an attention-gated classical head ($-0.00116$). Its search, however, took 92.7 times as long (14,969.4\,s against 161.4\,s; Table~3, Fig.~3).
+
+Two post hoc analyses gave the same picture. Dropping a diagnostic class that never occurred in the data (COPD) left the circuit equivalent to PoE ($-0.00165$, $-0.00251$ to $-0.00079$; across ten seeds $-0.00180$, $-0.00354$ to $-0.00005$) at 41.6 times the search time, and multi-label training gave similar macro AUROCs (0.7805 for the circuit against 0.7821 for PoE). In a separate cohort of 63,518 patients from 130 US hospitals, predicting 30-day readmission from eight routine variables, the circuit again fell within the margin ($+0.00078$, $+0.00013$ to $+0.00143$; AUROC 0.5836 against 0.5849) at 35.9 times the search time (4,093.9\,s against 114.0\,s). Every model was weak on this task, so equivalence here says little about clinical usefulness.
+
+\subsection*{Classical Fourier models fit what the circuits compute, and do better}
+An exact Pauli--Fourier expansion of the tuned circuit helps to interpret the tie\cite{schuld2021effect}. Although 99.52\% of the circuit's theoretical spectral energy lies in interactions between two or more inputs, an analysis of variance of its outputs over the test patients attributes only 1.64\% of their variance to those interactions (Fig.~4a). On real patients, the trained circuit computes an almost additive function. Logistic regression on first- and second-order Fourier features of the inputs, which fits in seconds, outperformed the tuned circuit on CheXpert (NLL 1.1097 and 1.1083 against 1.1149; AUROC 0.7591) and on the diabetes cohort (0.29279 against 0.29468; AUROC 0.5944; fitted in 0.73\,s; Fig.~4b).
+
+The near-additive behaviour could arise because the data contain little higher-order signal or because the circuit fails to learn it. The planted-circuit experiment shows that the second does happen. The first also seems to hold on CheXpert, because classical models able to represent interactions gained little over additive ones: second-order against first-order Fourier regression (1.1083 against 1.1097 nats) and the gated head against PoE (1.1155 against 1.1170 in the 6-class analysis).
+
+Further analyses are reported in the Supplementary Information. Simulated shot noise and an IBM \textit{FakeMarrakesh} device noise model raised the circuit's NLL to 1.2198 and its expected calibration error to 0.0656, 3.8 times that of PoE. Refitting the temperature on noisy calibration data restored calibration (0.0202) but not NLL (1.2022; Supplementary Table~S9). In a semi-synthetic sweep with planted pairwise interactions, a circuit with encoding scale 1.0 overtook the additive PoE head once the interaction strength reached 0.25, but gated and second-order Fourier models did better at every strength (Supplementary Table~S8). Moving from 8 to 16 qubits on principal components of the image embeddings widened the gap to logistic regression from $+0.0183$ to $+0.0251$ nats (Supplementary Table~S6). On brain MRI, increasing the bandwidth of a 10-qubit quantum kernel pushed it towards the identity matrix and reduced its alignment with tumour grade from 0.815 to 0.207 (Supplementary Fig.~S2). Finally, the overall tie on CheXpert hides opposing differences between diagnoses: averaged over ten seeds, the class-balanced difference was $+0.0180$ nats and failed the equivalence test, although differences by sex and age stayed below 0.007 nats and net-benefit differences below 2.2 per 1,000 patients (Supplementary Table~S14).
+
+% ---------------- Discussion ----------------
+\section*{Discussion}
+None of the ten published clinical QML advantages that we could re-execute survived a symmetric comparison. The reversals are less striking than the reproduction failures: in six of the ten tasks, the published result did not appear when we rebuilt the original authors' own protocol from the paper and public data. For those studies, the question of which evaluation choice produced the advantage does not arise, because the reported numbers could not be regenerated from the methods as described. Where a gap did reproduce, its origin differed between studies. An untuned classical comparator accounted for most of it in two tasks, the stopping rule and comparator together in a third, and in Parkinson's voice the gap required three choices acting jointly. Pooled across tasks, no single choice had an effect clearly distinguishable from zero. That argues against fixing one practice at a time and for applying all of the safeguards together.
+
+The positive controls are important for reading these null results. The same pipeline found a projected-quantum-kernel advantage every time one was planted and a classical advantage in five of six plants, so the absence of quantum advantage in the audit is not a property of the pipeline. The planted-circuit result is more specific: the advantage existed, the evaluation could see it, and trained circuits did not reach it. This fits with known difficulties in training variational circuits\cite{cerezo2021}. It also means that a null result for a trained circuit should be read as ``this model, trained this way, did not help'' rather than ``no quantum model could help''.
+
+In the two large cohorts, tuned circuits matched classical heads but needed 36 to 93 times more search time, and logistic regression on Fourier features of the inputs did better than either in seconds. The circuits' outputs on real patients were close to additive, and classical models that could represent interactions gained little, which suggests that these clinical signals offer limited room for any high-order model, quantum or classical. On current evidence, we see no reason to prefer shallow variational circuits for tabular or frozen-feature clinical prediction.
+
+This work complements the 2026 benchmarks that reported no quantum advantage in related settings\cite{qbiobench2026,hashmi2026,saad2026,fairness2026}. Those studies designed new benchmarks; we went back to published clinical claims, separated non-reproducible results from reproducible ones, decomposed the reproducible gaps factor by factor, and checked the audit itself with planted advantages. The audit harness is released so that any task can be re-run with a single command.
+
+The ten re-executed tasks are not a random sample of the literature. Compared with the 126 superiority claims that we could not re-execute, they over-represent \textit{Scientific Reports} (36.4\% against 9.5\%) and open-access publications (100.0\% against 79.6\%), with similar qubit counts (median 8.5 against 8.0) and few code links in either group (0.0\% against 0.8\%; Supplementary Table~S16). All ten used public data and only one released code. Studies that share data and enough detail to be re-run are probably more careful than average, so this selection is more likely to understate than to overstate the problems we found.
+
+Several limitations apply. All circuits were simulated, with 3 to 16 qubits, and hardware effects were represented by a noise model rather than runs on a quantum processor. Only the 6-class CheXpert comparisons and the initial six-task audit protocol were pre-registered, and pre-registration timing rests on git commit timestamps rather than a third-party registry; the remaining analyses were added afterwards and are reported as post hoc. Most factorial decompositions are descriptive because the shifts they decompose have wide intervals. The planted-circuit control shows a trainability barrier for samples of up to 1,000, but we did not exhaustively test alternative initialisations or optimisers designed to avoid flat training landscapes. We excluded 43 studies of hybrid image models trained end to end, because a shared feature extractor could not be held fixed across models; our conclusions apply to tabular and frozen-feature QML. CheXpert labels come from automated report parsing at a single institution rather than adjudicated outcomes, and our mapping of findings to five or six triage classes uses hand-set weights, although multi-label training gave the same result. On the diabetes cohort, all models were weakly predictive (AUROC about 0.58). Three eligible studies could not be re-executed and remain pending correspondence with their authors.
+
+Taken together, these findings suggest a simple standard for claims that a new model component outperforms a classical baseline in clinical prediction: tune and calibrate both arms in the same way, split by patient, fit preprocessing inside training folds, report paired intervals that account for cross-validation overlap, and show with a positive control that the evaluation can detect the advantage being claimed. Table~4 lists these items as a reporting checklist. They are not specific to quantum models, and journals and reviewers can apply them to any claimed architectural gain.
+
+% ---------------- Methods ----------------
+\section*{Methods}
+
+\subsection*{Study design and pre-registration}
+The audit protocol for the initial six literature tasks was committed before full-text reading or model execution (commit \texttt{c72945e}, 21 September 2026). The 6-class CheXpert confirmatory analyses, including the equivalence margin and decision rules, were committed before the test set was scored (commit \texttt{61e777b}, 3 October 2026). All other analyses were added afterwards and are reported as post hoc. These are the 5-class CheXpert sensitivity analysis, the diabetes cohort, the noise, interaction-sweep and margin-anchoring analyses, the expansion of the literature audit from 231 to 581 records and from six to ten tasks, the factorial experiments across all ten tasks, the checklist comparison, and the 16-qubit capacity analysis. A plan covering these extensions was recorded on the Open Science Framework on 28 November 2026, during or after their execution.
+
+\subsection*{Literature search and eligibility}
+We searched PubMed (231 records) and, on 28 November 2026, OpenAlex (200), arXiv (100) and Europe PMC (50). Exact matching on PMID, DOI and normalised title removed 63 duplicates. Titles and abstracts were screened for clinical QML applications (309 retained), and then for an empirical claim of quantum superiority on a patient-level health outcome (137 retained). Full texts were assessed against four criteria: (a) data openly available without credentialed access; (b) tabular or reproducible feature vectors; (c) a quantum model specified in enough detail to implement; and (d) a quantitative clinical superiority claim. Forty-three hybrid studies in which convolutional and quantum layers were trained end to end were excluded under criterion (b), because the feature extractor could not be held fixed across compared models (23 documented at full text and 20 identified by title and abstract screening; Supplementary Table~S19). Per-criterion counts are given in Supplementary Fig.~S1.
+
+\subsection*{Symmetric re-execution}
+Each task was re-executed with five repeats of stratified 5-fold cross-validation (25 outer folds). Where subjects contributed several records (Parkinson's voice, 195 recordings from 32 subjects; schizophrenia EEG, 84 subjects; Parkinson's telemonitoring, 5,875 recordings from 42 subjects), folds were grouped by subject. Imputation, scaling, feature selection and principal component analysis were fitted inside training folds only. The quantum model used the authors' architecture tuned over its own grid. The classical comparator was selected by 3-fold inner cross-validation from 16 configurations spanning logistic regression, support vector machines with a radial basis kernel, random forests, histogram gradient boosting and multilayer perceptrons. Inference used the Nadeau--Bengio corrected resampled $t$-test\cite{nadeau2003} with 24 degrees of freedom. We tested both $H_0\!:\Delta = 0$ and $H_0\!:\Delta = \Delta_{\text{published}}$, and report the minimum detectable effect at 80\% power, $\text{MDE}_{80} = (t_{0.975,24} + t_{0.80,24})\,\text{SE}$.
+
+\subsection*{Reproduction fidelity}
+For each task, the authors' protocol was reconstructed from the comparator, preprocessing scope, cross-validation unit and stopping criterion described in the paper. Let $\Delta_{\text{pub}}$ be the published margin and $\Delta_{\text{auth}}$ the reconstructed margin with 95\% confidence interval $[L, U]$. A task was classified as \textit{reproduced} if $\text{sign}(\Delta_{\text{auth}}) = \text{sign}(\Delta_{\text{pub}})$ and $L \le \Delta_{\text{pub}} \le U$; as \textit{direction reproduced, magnitude differs} if the signs matched but $\Delta_{\text{pub}} \notin [L, U]$; and as \textit{not reproduced} otherwise. Causal attribution was restricted to the first two categories with a shift of at least 2 percentage points. The rule was recorded in a working log before the final reruns but was not committed with a timestamp, so classifications under an earlier tolerance rule are reported alongside (Supplementary Table~S18).
+
+\subsection*{Factorial gap accounting}
+For each task, the shift was defined as $S = \Delta_{\text{auth}} - \Delta_{\text{sym}}$, using the headline re-tests. Complete $2^k$ factorials switched each asymmetry $j$ between the authors' level ($A_j = 1$) and the symmetric level ($A_j = 0$). The factorial corners were required to match the headline values within 1.0 percentage point. Seven tasks whose initial fixed-configuration factorials missed this tolerance were rerun on the exact outer splits, pipelines and inner tuning grids of the headline re-tests, which reduced the mismatch to 0.00 points on those seven and to at most 0.66 points overall. We fitted the saturated model $\Delta(A) = \Delta_{0\dots0} + \sum_j \beta_j A_j + \sum_{j<l} \beta_{jl} A_j A_l + \dots$ and report $E = \sum_j \beta_j$ (main effects), the interaction sum $I = (\Delta_{1\dots1} - \Delta_{0\dots0}) - E$, the residual $R = S - E - I$, and $E/S$. Standard errors of $S$ and $E$ were propagated from cell-level Nadeau--Bengio standard errors. Decompositions whose 95\% interval for $S$ included zero are labelled descriptive, and $E/S$ is not reported when $|S| < 2$ points.
+
+\subsection*{Meta-analysis}
+Pooled effects were estimated by DerSimonian--Laird random-effects meta-analysis with 95\% Wald confidence intervals. Prediction intervals, $\mu \pm t_{k-2,0.975}\sqrt{\text{SE}^2 + \tau^2}$, are reported only when at least four tasks contribute, because they are uninformative for smaller $k$.
+
+\subsection*{Planted-advantage controls}
+Synthetic datasets had $n \in \{300, 1{,}000\}$ samples, eight features drawn from $\mathcal{N}(0, I_8)$, and label noise of 0\%, 10\% or 20\%. Three label-generating processes were used. (1) Projected quantum kernel, following Huang and colleagues\cite{huang2021power}: eight qubits, angle encoding $\pi\tanh(x)$ with two repetitions of $H$--$R_Z(\theta)$--$R_X(\theta/2)$ and nearest-neighbour $CX$--$R_Z(x_q x_{q+1})$--$CX$ entanglers, single-qubit reduced density matrices summarised as Bloch vectors, and an RBF teacher kernel ($\gamma = 0.25$) over 40 random reference points with weights $\alpha_i \in \{-1, +1\}$, thresholded at the median. (2) Random 8-qubit variational circuit: inputs min--max scaled to $[-1, 1]$, one repetition of a linear $ZZ$ feature map, two layers of $R_Y$--$R_Z$ rotations with ring $CX$ gates, generating parameters $\theta^* \sim \mathcal{N}(0, 1.2^2)$ (seed 1234), and labels thresholded at the median $\langle Z_0 \rangle$. (3) A classical rule combining axis-aligned thresholds on the eight features, thresholded at the median. All datasets went through the unchanged audit pipeline. For the variational-circuit targets, we also evaluated an oracle circuit fixed at $\theta^*$ (with in-fold scaling and median threshold), a circuit initialised at $\theta^*$ and fine-tuned on each training fold, and the exact Walsh--Hadamard spectrum of the target on $\{-1, +1\}^8$.
+
+\subsection*{Tuning budgets}
+Quantum models used inner cross-validation grids of 16 configurations on eight tasks, 24 on Cleveland heart disease and 32 on heart failure. The classical grid had 16 configurations across the five families listed above. On the four smallest tasks (CKD, Parkinson's voice, heart failure and Cleveland heart disease), the classical budget was varied between 4, 16 and 64 configurations with the quantum grid held fixed.
+
+\subsection*{Representativeness}
+The same title and abstract extraction rules were applied to the eight re-executed studies (11 search records) and to the 126 superiority claims that were not re-executed, recording publication year, qubit count, sample size, journal, open-access status and code links. Full-text metadata for the executed tasks are reported alongside (Supplementary Table~S16).
+
+\subsection*{Chest-radiograph cohort}
+A DenseNet-121 trained on MIMIC-CXR-JPG (refs) produced seven calibrated finding probabilities for each frontal CheXpert radiograph; an eighth input channel is fixed at zero. Labels were derived from CheXpert report annotations. Certain mentions map to 1 and negative or blank mentions to 0; uncertain mentions map to 0 in the primary analysis and to 1 in a sensitivity analysis. Weighted finding scores define Pneumothorax, Lung lesion, Heart failure (oedema 0.7, cardiomegaly 0.5, pleural effusion 0.2), Pneumonia (pneumonia 0.9, consolidation 0.6, lung opacity 0.3), COPD and Normal. Studies with no positive finding are Normal, and ties are broken in the order Pneumothorax, Lung lesion, Heart failure, Pneumonia, COPD, Normal. COPD requires a hyperinflation label that CheXpert does not provide and therefore never occurs; the post hoc 5-class analysis drops it. We used the last frontal study for each patient. The development set comprised 8,000 patients (6,400 for training and 1,600 for calibration), and the test set comprised 56,534 patients with no overlap with development or with the DenseNet training data.
+
+All heads (PoE, multinomial logistic regression, an attention-gated head and the variational circuit) were trained with Adam (batch size 50, at most 150 epochs, early stopping with patience 20 on calibration cross-entropy). The circuit encodes each input as $R_Y(\pi s x_i)$, applies $L$ layers of $R_Y$ and $R_Z$ rotations with a closed $CX$ ring, and maps $\langle Z_1 \rangle, \dots, \langle Z_8 \rangle$ linearly to class logits. In the tuned analyses, each model drew 36 configurations from its own grid (Supplementary Note~S7). Each model was then temperature-scaled on the calibration set and scored once on the test set, and the selected configurations were replicated across ten seeds. Equivalence was tested with paired two one-sided tests against $\pm 0.010$ nats\cite{schuirmann1987}.
+
+\subsection*{Diabetes readmission cohort}
+The UCI Diabetes 130-US Hospitals dataset (101,766 encounters) was reduced to the first encounter for each of 71,518 patients. We used 8,000 patients for development (6,400 for training, 1,600 for calibration) and kept 63,518 untouched for testing. The outcome was readmission within 30 days (8.69\% positive). The eight numeric predictors were age (bracket midpoint), time in hospital, and the numbers of laboratory procedures, procedures, medications, outpatient visits, emergency visits and inpatient visits, each clipped to $[0, 1]$ using percentiles from the training data. The search, calibration and testing procedure was the same as for CheXpert.
+
+\subsection*{Mechanistic analyses}
+We computed the exact $3^8$-term Pauli--Fourier expansion of each trained circuit and an orthogonal analysis of variance of its logits over test patients. Fourier surrogates were L2-regularised multinomial logistic regressions on $\cos(\pi s x_i)$ and $\sin(\pi s x_i)$ features (first order) or their pairwise products (second order). Noise simulations used 1,024 shots and the \textit{FakeMarrakesh} device model on 5,000 stratified test patients, with and without temperature refitting on noisy calibration logits. The semi-synthetic sweep generated 5-class labels $y = \arg\max_k (a_k^\top x + \lambda x^\top M_k x)$ for $\lambda \in \{0, 0.25, 0.5, 1, 2, 4\}$. Kernel geometry on BraTS 2020 MRI used 111 held-out subjects. Details are given in the Supplementary Information.
+
+\subsection*{Reporting checklist}
+The 17 items in Table~4 were derived from the failure modes identified in the audit. A comparison of checklist compliance between 20 classical clinical machine-learning papers and the ten QML studies is reported in Supplementary Note~S1. That comparison is descriptive: the difference (50.3\% against 39.6\%) was not robust to matching papers by journal or to correction for multiple testing.
+
+\subsection*{Ethics declarations}
+This study used only pre-existing, de-identified data and involved no contact with patients. MIMIC-CXR-JPG was accessed under the PhysioNet Credentialed Health Data Use Agreement 1.5.0; its collection was approved by the institutional review boards of Beth Israel Deaconess Medical Center and the Massachusetts Institute of Technology, with a waiver of informed consent. CheXpert was accessed under the Stanford AIMI Research Data Use Agreement; its release was covered by a Stanford institutional review board waiver under HIPAA Safe Harbor. BraTS 2020 and TCGA data were used under the TCIA data usage policy, and the UCI and MSU datasets are publicly available. All methods were carried out in accordance with the relevant guidelines and regulations, including the terms of each data-use agreement. Separate ethical approval was not required for this secondary analysis.
+
+\subsection*{Use of large language models}
+Large language models were used during this work. AI coding agents and Claude (Anthropic) assisted with writing and refactoring analysis code, generating table and figure scripts, drafting and revising the manuscript text, and reviewing the manuscript for internal consistency. The author designed the study, specified every analysis, checked the code and its outputs, and takes full responsibility for the content. All reported numbers are generated from versioned output files by the released reproduction script, so they do not depend on text produced by a language model.
+
+\section*{Data availability}
+MIMIC-CXR-JPG (\url{https://physionet.org}) and CheXpert (\url{https://aimi.stanford.edu}) are available to credentialed researchers. BraTS 2020, TCGA, the UCI datasets and the MSU EEG data are publicly available. Aggregate results (SHA-256-pinned JSON files) are available at \url{https://github.com/Sivaguru-2008/clinical-qml-audit}. Per-patient features and predictions derived from MIMIC-CXR and CheXpert are not redistributed under those datasets' agreements; the released scripts regenerate them for researchers with access. An archived copy of the repository will be deposited on Zenodo with a DOI on acceptance.
+
+\section*{Code availability}
+All code is available at \url{https://github.com/Sivaguru-2008/clinical-qml-audit}. Any audited task can be re-run with \texttt{python -m aura.audit --task ckd} (or \texttt{--task all}). A Docker image (\texttt{make reviewer-demo}) runs one audited task and the planted-advantage controls on a CPU, and \texttt{python reproduce\_paper.py} regenerates every table and figure from the stored results.
+
+% ---------------- References ----------------
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1pt}
+\bibitem{biamonte2017} Biamonte, J. \textit{et al.} Quantum machine learning. \textit{Nature} \textbf{549}, 195--202 (2017).
+\bibitem{cerezo2021} Cerezo, M. \textit{et al.} Variational quantum algorithms. \textit{Nat. Rev. Phys.} \textbf{3}, 625--644 (2021).
+\bibitem{gupta2025} Gupta, R. S., Wood, C. E., Engstrom, T., Pole, J. D. \& Shrapnel, S. A systematic review of quantum machine learning for digital health. \textit{npj Digit. Med.} \textbf{8}, 237 (2025).
+\bibitem{guo2017} Guo, C., Pleiss, G., Sun, Y. \& Weinberger, K. Q. On calibration of modern neural networks. In \textit{Proc. 34th International Conference on Machine Learning} 1321--1330 (PMLR, 2017).
+\bibitem{nadeau2003} Nadeau, C. \& Bengio, Y. Inference for the generalization error. \textit{Mach. Learn.} \textbf{52}, 239--281 (2003).
+\bibitem{bowles2024} Bowles, J., Ahmed, S. \& Schuld, M. Better than classical? The subtle art of benchmarking quantum machine learning models. Preprint at \url{https://arxiv.org/abs/2403.07059} (2024).
+\bibitem{collins2024} Collins, G. S. \textit{et al.} TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. \textit{BMJ} \textbf{385}, e078378 (2024).
+\bibitem{liu2020consort} Liu, X. \textit{et al.} Reporting guidelines for clinical trial reports for interventions involving artificial intelligence: the CONSORT-AI extension. \textit{Nat. Med.} \textbf{26}, 1364--1374 (2020).
+\bibitem{schuld2021effect} Schuld, M., Sweke, R. \& Meyer, J. J. Effect of data encoding on the expressive power of variational quantum-machine-learning models. \textit{Phys. Rev. A} \textbf{103}, 032430 (2021).
+\bibitem{kubler2021} K{\"u}bler, J., Buchholz, S. \& Sch{\"o}lkopf, B. The inductive bias of quantum kernels. \textit{Adv. Neural Inf. Process. Syst.} \textbf{34}, 12661--12673 (2021).
+\bibitem{shaydulin2022} Shaydulin, R. \& Wild, S. M. Importance of kernel bandwidth in quantum machine learning. \textit{Phys. Rev. A} \textbf{106}, 042407 (2022).
+\bibitem{thanasilp2023} Thanasilp, S., Wang, S., Cerezo, M. \& Holmes, Z. Exponential concentration in quantum kernel methods. \textit{Nat. Commun.} \textbf{15}, 5200 (2024).
+\bibitem{huang2021power} Huang, H.-Y. \textit{et al.} Power of data in quantum machine learning. \textit{Nat. Commun.} \textbf{12}, 2631 (2021).
+\bibitem{qbiobench2026} Sokol, M., Hejda, J., Volf, P. \& Kut{\'\i}lek, P. QBioBench: benchmark of quantum machine learning for peripheral biosignals on real hardware. \textit{Quantum Sci. Technol.} \textbf{11}, 0450a6 (2026).
+\bibitem{hashmi2026} Hashmi, M. U., Hashmi, M. A., Ali, M. \& Sarwar, R. Do quantum kernels improve medical image classification? A leakage-controlled benchmark against classical RBF-SVM. \textit{J. Imaging Inform. Med.} \url{https://doi.org/10.1007/s10278-026-02270-x} (2026).
+\bibitem{saad2026} Saad, R., Toufah, A. \& El Hafidi, M. Y. Quantum kernels on breast data: concentration, surrogates, and two ways an advantage gets manufactured. Preprint at \url{https://arxiv.org/abs/2611.32942} (2026).
+\bibitem{fairness2026} Franco, G. S., Mahlow, F., Cardoso, E. F., Bittencourt, J. A. S. \& Fanchini, F. Responsible quantum machine learning for medical imaging: a fairness audit across sensitive subgroups. Preprint at \url{https://arxiv.org/abs/2610.37819} (2026).
+\bibitem{page2021} Page, M. J. \textit{et al.} The PRISMA 2020 statement: an updated guideline for reporting systematic reviews. \textit{BMJ} \textbf{372}, n71 (2021).
+\bibitem{jahin2025} Jahin, M. A. \textit{et al.} KACQ-DCNN: uncertainty-aware interpretable Kolmogorov--Arnold classical-quantum dual-channel neural network for heart disease detection. \textit{Comput. Biol. Med.} \textbf{197}, 110976 (2025).
+\bibitem{chen2026} Chen, P. \textit{et al.} Prostate cancer classification using quantum machine learning on multi-parametric MRI. \textit{Proc. SPIE} \textbf{13930}, 1393019 (2026).
+\bibitem{choi2026} Choi, J. \textit{et al.} Performance evaluation of quantum support vector machine for COVID-19 biomarker analysis. \textit{Comput. Methods Programs Biomed.} \textbf{281}, 109343 (2026).
+\bibitem{parthasarathi2025} Parthasarathi, P. \textit{et al.} Variational quantum classifier-based early identification and classification of chronic kidney disease using sparse autoencoder and LASSO shrinkage. \textit{PeerJ Comput. Sci.} \textbf{11}, e2789 (2025).
+\bibitem{daga2026} Daga, M. \textit{et al.} Adaptive quantum kernel selection via leakage-free stacking for clinical diagnostics on NISQ hardware. \textit{Sci. Rep.} \textbf{16}, 26840 (2026).
+\bibitem{aksoy2024} Aksoy, G. \& Cattan, G. Quantum machine-based decision support system for the detection of schizophrenia from EEG records. \textit{J. Med. Syst.} \textbf{48}, 29 (2024).
+\bibitem{akpinar2025} Akpinar, E. \& Oduncuoglu, M. Hybrid classical and quantum computing for enhanced glioma tumor classification using TCGA data. \textit{Sci. Rep.} \textbf{15}, 25935 (2025).
+\bibitem{ghisoni2026} Ghisoni, F., Borrotti, M. \& Mariani, P. A large scale statistical analysis of quantum and classical neural networks in the medical domain. \textit{Sci. Rep.} \textbf{16}, 3719 (2026).
+\bibitem{tudisco2025} Tudisco, A., Volpe, D. \& Turvani, G. Quantum machine learning in healthcare: evaluating QNN and QSVM models. In \textit{Proc. International Joint Conference on Neural Networks (IJCNN)} 1--8 (IEEE, 2025).
+\bibitem{li2026} Li, J. \textit{et al.} Quantum-classical hybrid learning framework for Parkinson's disease prediction. \textit{Sci. Rep.} \textbf{16}, 32849 (2026).
+\bibitem{abdulsalam2023} Abdulsalam, G., Meshoul, S. \& Shaiba, H. Explainable heart disease prediction using ensemble-quantum machine learning. \textit{Intell. Autom. Soft Comput.} \textbf{36}, 761--779 (2023).
+\bibitem{altman1995} Altman, D. G. \& Bland, J. M. Absence of evidence is not evidence of absence. \textit{BMJ} \textbf{311}, 485 (1995).
+\bibitem{schuirmann1987} Schuirmann, D. J. A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. \textit{J. Pharmacokinet. Biopharm.} \textbf{15}, 657--680 (1987).
+\end{thebibliography}
+
+\section*{Acknowledgements}
+The author thanks the teams that curate and maintain PhysioNet, Stanford AIMI, TCIA/BraTS, TCGA, the MSU EEG repository and the UCI Machine Learning Repository.
+
+\section*{Funding}
+This research received no specific grant from any funding agency in the public, commercial or not-for-profit sectors.
+
+\section*{Author contributions}
+S.R.M. conceived the study, designed the evaluation protocol and checklist, implemented the quantum simulations, classical baselines and literature re-executions, carried out all statistical and mechanistic analyses, and wrote the manuscript.
+
+\section*{Additional information}
+\textbf{Competing interests:} The author declares no competing interests.
+
+\noindent\textbf{Supplementary information} (Supplementary Notes S1--S11, Supplementary Tables S1--S20 and Supplementary Figs.~S1--S3) accompanies this paper as a single PDF file.
+
+% ---------------- Figures ----------------
+\clearpage
+\section*{Figures}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_r10_gap_accounting.pdf}
+\caption*{\textbf{Figure 1. Published claims, reconstructed author protocols and symmetric re-tests for ten clinical QML tasks.} For each task, the blue diamond shows the published quantum-minus-classical difference. The second marker shows the difference under the reconstructed author protocol: a square if reproduced, a triangle if only the direction reproduced, and a cross if not reproduced. The circle with a horizontal bar shows the symmetric 5$\times$5 cross-validation re-test with its 95\% Nadeau--Bengio confidence interval. Annotations on the right give the share of the author-to-symmetric shift explained by factorial main effects ($E/S$) where attribution applies. Negative values favour classical models.}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_r10_attribution_and_control.pdf}
+\caption*{\textbf{Figure 2. Effects of individual evaluation choices and planted-advantage controls.} \textbf{a}, Pooled effect of each evaluation choice on the quantum-minus-classical difference across corner-matched factorials, with 95\% confidence intervals (solid) and 95\% prediction intervals (dashed, shown only when at least four tasks contribute). \textbf{b}, The unchanged audit pipeline applied to synthetic datasets (eight features, 0--20\% label noise) with labels generated by a projected quantum kernel, a random variational circuit or a classical boosted rule. Points show the symmetric difference with 95\% confidence intervals; diamonds show the variational circuit evaluated at its true generating parameters.}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_r10_confirmatory.pdf}
+\caption*{\textbf{Figure 3. Tuned circuits against classical heads in two large cohorts.} \textbf{a}, Paired difference in negative log-likelihood (circuit minus classical head) on 56,534 CheXpert patients, for the pre-registered 6-class analysis and the post hoc 5-class analysis, with 95\% confidence intervals; the shaded band is the pre-registered $\pm 0.010$-nat equivalence margin. \textbf{b}, The same comparison on 63,518 patients in the diabetes readmission cohort, relative to the tuned PoE head. \textbf{c}, Total search or fitting time against test negative log-likelihood on CheXpert.}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_r10_mechanism.pdf}
+\caption*{\textbf{Figure 4. Fourier structure of the tuned circuit and classical Fourier surrogates.} \textbf{a}, Share of the circuit's theoretical Pauli--Fourier energy (blue) and of the empirical variance of its outputs over test patients (orange) in first-order terms and in interactions of order two or higher. \textbf{b}, Difference in test negative log-likelihood between classical Fourier logistic regressions and the tuned 8-qubit circuit on CheXpert and on the diabetes cohort; negative values mean the classical model is better.}
+\end{figure}
+
+% ---------------- Tables ----------------
+\clearpage
+\section*{Tables}
+
+\begin{table}[!htb]
+\centering
+\scriptsize
+\caption*{\textbf{Table 1. Reproduction fidelity and gap accounting for ten re-executed clinical QML tasks.} Differences are quantum minus classical in percentage points of the metric each study reported. Intervals are 95\% Nadeau--Bengio corrected confidence intervals from 5$\times$5 cross-validation. Fidelity: reproduced, direction reproduced (magnitude differs), or not reproduced. $S$ is the shift from the reconstructed author protocol to the symmetric protocol, and $E/S$ the share of that shift explained by factorial main effects; attribution is given only for tasks that reproduced at least in direction with $|S| \ge 2$ points. Decompositions marked $\dagger$ are descriptive because the 95\% interval for $S$ includes zero.}
+\input{table1_body.tex}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption*{\textbf{Table 2. Effects of individual evaluation choices in corner-matched factorial reconstructions.} Entries are the main effect of switching each choice from the symmetric to the authors' setting on the quantum-minus-classical difference (percentage points). Pooled values are DerSimonian--Laird random-effects estimates with 95\% confidence intervals; 95\% prediction intervals are given only for $k \ge 4$. Full factorial cells are in Supplementary Table~S18.}
+\input{table2_body.tex}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\scriptsize
+\caption*{\textbf{Table 3. Pre-registered 6-class CheXpert analysis, post hoc 5-class analysis and diabetes replication.} NLL, negative log-likelihood (nats); ECE, expected calibration error. $\Delta$NLL intervals are 95\% confidence intervals of paired per-patient differences. For model contrasts, $p$ is from paired two one-sided tests (TOST) against $\pm 0.010$ nats; for Fourier surrogates, $p$ is from a paired test of superiority over the tuned VQC. Compute is total search time relative to the PoE head. Active parameter counts exclude the softmax shift redundancy and, for circuits, final-layer rotations with zero gradient; totals are in parentheses.}
+\resizebox{\textwidth}{!}{\input{table3_body.tex}}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\scriptsize
+\caption*{\textbf{Table 4. Reporting checklist for claims that a new model component outperforms a classical baseline.} Items marked * address the evaluation asymmetries examined in this study. Each item is scored yes, no or not applicable.}
+\begin{tabular}{r p{4.2cm} p{9.6cm}}
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Pass rule} \\
+\midrule
+1 & Independent calibration* & Predicted probabilities are calibrated separately for each compared model on validation data. \\
+2 & Validation-only calibration* & Calibration parameters are fitted without access to the test set. \\
+3 & Calibration and utility metrics* & Calibration error, Brier score or decision curves are reported alongside discrimination. \\
+4 & Matched tuning budget* & Comparators receive a hyperparameter search at least as large as the proposed model. \\
+5 & Nested or isolated selection* & Hyperparameters are selected by nested cross-validation or on a separate validation split. \\
+6 & Competitive nonlinear baselines & Comparators include tuned nonlinear families such as gradient boosting, random forests, kernel SVMs or MLPs. \\
+7 & Architecture disclosure & Parameter counts, circuit depth and qubit number, and stopping criteria are reported. \\
+8 & Patient-disjoint splits* & No patient or subject appears in both training and test data. \\
+9 & Grouped repeated measures* & Repeated recordings or epochs are grouped by subject across splits (not applicable with one row per patient). \\
+10 & In-fold preprocessing* & Scaling, imputation, feature selection, dimensionality reduction and resampling are fitted inside training folds. \\
+11 & Paired inference* & Superiority claims rest on paired tests or confidence intervals for the difference, not on point estimates. \\
+12 & Correction for fold dependence & Repeated cross-validation uses a corrected variance estimate or a held-out test set. \\
+13 & Multiplicity & Multiple comparisons are controlled for family-wise error or false discovery rate. \\
+14 & Equivalence testing & Claims of parity are tested against a stated equivalence margin. \\
+15 & Complete outcome reporting & All evaluated comparators, datasets and negative results are reported. \\
+16 & Traceable results & Reported numbers trace to public code and versioned output files. \\
+17 & Mechanism ablation & A claimed mechanism, such as entanglement or kernel alignment, is tested by ablation. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

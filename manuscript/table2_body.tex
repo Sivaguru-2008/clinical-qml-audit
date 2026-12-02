@@ -1,0 +1,21 @@
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{p{2.9cm} l >{\centering\arraybackslash}p{2.5cm} >{\centering\arraybackslash}p{2.5cm} >{\centering\arraybackslash}p{2.5cm} >{\centering\arraybackslash}p{1.9cm}}
+\toprule
+\textbf{Task} & \textbf{Metric} & \textbf{Comparator} & \textbf{Leakage} & \textbf{Preprocessing} & \textbf{Stopping} \\
+\midrule
+PD Voice (Daga) & Spec. & +1.67\% & $-$4.33\% & $-$10.00\% & --- \\
+Diabetes Stack (Daga) & Sens. & +20.19\% & --- & +1.81\% & --- \\
+CKD (Parthasarathi) & Acc. & $-$0.50\% & --- & $-$1.15\% & --- \\
+Glioma TCGA (Akpinar) & Acc. & +0.38\% & --- & $-$0.17\% & --- \\
+Heart 10\% (Ghisoni) & Acc. & +1.99\% & --- & --- & +2.40\% \\
+Schiz. EEG (Aksoy) & Acc. & +0.47\% & +6.91\% & --- & --- \\
+Heart Fail. (Tudisco) & F1 & +14.79\% & --- & $-$1.10\% & --- \\
+Diabetes QSVM (Tudisco) & F1 & +5.20\% & --- & $-$0.29\% & --- \\
+PD Telemon. (Li) & Acc. & $-$3.70\% & $-$40.21\% & --- & --- \\
+Cleveland (Abdulsalam) & Acc. & $-$0.14\% & --- & +0.13\% & --- \\
+\midrule
+\multicolumn{2}{l}{\textbf{Pooled (95\% CI)}} & \textbf{+4.17\%} [$-$0.92, +9.26] ($k=10$) & \textbf{$-$13.36\%} [$-$48.67, +21.94] ($k=3$) & \textbf{$-$0.16\%} [$-$2.01, +1.69] ($k=7$) & +2.40\% ($k=1$) \\
+\multicolumn{6}{p{0.96\textwidth}}{\scriptsize \textit{95\% Prediction Intervals (DerSimonian--Laird, $t_{k-2}$, $k \ge 4$ only):} Pooled re-test [$-$16.68\%, +6.21\%]; Comparator [$-$10.71\%, +19.05\%]; Preprocessing [$-$2.59\%, +2.27\%]; Subject leakage ($k=3$) and stopping ($k=1$): PI not informative ($k < 4$).} \\
+\bottomrule
+\end{tabular}
