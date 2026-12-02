@@ -18,6 +18,9 @@ dependencies = [
     "pandas>=2.0",
     "scikit-learn>=1.3",
     "torch>=2.2",
+    "pydantic>=2.6",
+    "pillow>=10.0",
+    "pyyaml>=6.0",
     "matplotlib>=3.7",
     "pypdf>=4.0",
     "pytest>=8.0",
@@ -45,7 +48,6 @@ addopts = "-q"
 markers = [
     "slow: batch validation over full corpora (deselect with -m 'not slow')",
 ]
-asyncio_mode = "strict"
 filterwarnings = [
     "error::pytest.PytestUnknownMarkWarning",
 ]
