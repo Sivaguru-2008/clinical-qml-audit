@@ -1,9 +1,5 @@
-# Shell scripts must keep LF endings. This repo is authored on Windows, and a
-# CRLF-terminated shebang makes Linux report "no such file or directory" for the
-# interpreter — which is how a container entrypoint fails with a message that
-# names neither the script nor the shell.
+# Shell scripts must keep LF endings.
 *.sh text eol=lf
-deploy/entrypoint.sh text eol=lf
 
 # Dockerfiles and CI definitions are read by Linux tooling.
 Dockerfile text eol=lf
@@ -14,15 +10,23 @@ Dockerfile text eol=lf
 
 # Windows launchers stay CRLF.
 *.bat text eol=crlf
+*.ps1 text eol=crlf
 
-# Binary artifacts: never touch, never diff.
+# Binary & SHA-256-pinned research artifacts: preserve exact bytes across Windows, macOS, and Linux.
 *.pt binary
 *.npz binary
 *.npy binary
 *.joblib binary
 *.png binary
 *.jpg binary
+*.pdf binary
+*.zip binary
 *.db binary
 *.nii binary
 *.nii.gz binary
 *.dcm binary
+results/** -text
+aura/artifacts/** -text
+bench/field_audit/results/** -text
+bench/field_audit/search/** -text
+bench/field_audit/data/** -text
